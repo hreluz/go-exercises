@@ -35,14 +35,14 @@ type Pokemon struct {
 */
 func FetchJSON(ctx context.Context, client *http.Client, url string, out any) error {
 
+	if out == nil {
+		return fmt.Errorf("out cannot be nil")
+	}
+
 	v := reflect.ValueOf(out)
 
 	if v.Kind() != reflect.Ptr {
 		return fmt.Errorf("out must be a pointer")
-	}
-
-	if v.IsNil() {
-		return fmt.Errorf("out cannot be nil")
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
@@ -68,7 +68,6 @@ func FetchJSON(ctx context.Context, client *http.Client, url string, out any) er
 	}
 
 	decoder := json.NewDecoder(resp.Body)
-
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(out); err != nil {
